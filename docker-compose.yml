@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: andamios-db
+    environment:
+      POSTGRES_DB: andamios_invein
+      POSTGRES_USER: andamios
+      POSTGRES_PASSWORD: andamios
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: andamios-api
+    environment:
+      ENVIRONMENT: docker
+      DATABASE_URL: postgresql+psycopg://andamios:andamios@db:5432/andamios_invein
+      POSTGRES_DB: andamios_invein
+      POSTGRES_USER: andamios
+      POSTGRES_PASSWORD: andamios
+      POSTGRES_SERVER: db
+      POSTGRES_PORT: 5432
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: andamios-web
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
